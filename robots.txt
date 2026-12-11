@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /blaster/admin/
+Sitemap: https://mikesaraus.github.io/blaster/sitemap.xml

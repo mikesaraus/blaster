@@ -1,0 +1,163 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms@5/schema/sveltia-cms.json
+# Admin for the Blaster Web Services site (Sveltia CMS): https://sveltiacms.app/docs
+# Edits are committed to the private source repo. Saving does not change the live site;
+# use "Publish Changes" in the header to build and publish.
+
+backend:
+  name: github
+  repo: mikesaraus/blaster-source
+  branch: main
+  # Sign in with a GitHub fine-grained token (no OAuth server needed)
+  auth_methods: [token]
+  # Saves get [skip ci]; the Publish Changes button triggers .github/workflows/publish.yml
+  skip_ci: true
+  commit_messages:
+    create: 'Add {{collection}} “{{slug}}”'
+    update: 'Update {{collection}} “{{slug}}”'
+    delete: 'Delete {{collection}} “{{slug}}”'
+    uploadMedia: 'Upload “{{path}}”'
+    deleteMedia: 'Delete “{{path}}”'
+
+app_title: Blaster Admin
+site_url: https://mikesaraus.github.io/blaster/
+display_url: https://mikesaraus.github.io/blaster/
+logo:
+  src: ../brand/blaster-mark.svg
+
+media_folder: /public/uploads
+public_folder: /uploads
+
+# Uploaded photos are converted to WebP and scaled down so pages stay fast
+media_libraries:
+  default:
+    config:
+      transformations:
+        raster_image:
+          format: webp
+          quality: 82
+          width: 1600
+          height: 1600
+
+collections:
+  - name: blog
+    label: Blog posts
+    label_singular: Blog post
+    description: Posts appear on the blog, newest first. The latest three also show on the homepage.
+    folder: content/blog
+    extension: md
+    format: frontmatter
+    create: true
+    delete: true
+    identifier_field: title
+    slug: '{{slug}}'
+    summary: '{{title}}'
+    sortable_fields:
+      - title
+      - { field: date, label: Publish date, default_sort: desc }
+    view_filters:
+      - { label: Drafts, field: draft, pattern: true }
+    media_folder: /public/uploads/blog
+    public_folder: /uploads/blog
+    preview_path: blog/{{slug}}/
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Publish date, name: date, widget: datetime, picker_utc: true }
+      - label: Summary
+        name: excerpt
+        widget: text
+        hint: One or two sentences shown on blog cards and in Google results.
+      - { label: Cover image, name: image, widget: image, required: false }
+      - label: Draft
+        name: draft
+        widget: boolean
+        default: false
+        hint: Drafts are saved but not shown on the site.
+      - { label: Body, name: body, widget: markdown }
+
+  - name: site
+    label: Site content
+    description: Projects, team, testimonials and FAQ shown on the homepage and portfolio page.
+    files:
+      - name: projects
+        label: Projects
+        file: content/projects.json
+        media_folder: /public/uploads/projects
+        public_folder: /uploads/projects
+        fields:
+          - name: projects
+            label: Projects
+            label_singular: Project
+            widget: list
+            summary: '{{fields.name}}'
+            hint: Drag to reorder. The portfolio page shows them in this order.
+            fields:
+              - { label: Name, name: name, widget: string }
+              - label: Website address
+                name: url
+                widget: string
+                required: false
+                pattern: ['^https?://', 'Start with https://']
+              - { label: Summary, name: summary, widget: text }
+              - label: Screenshot
+                name: image
+                widget: image
+                hint: A wide screenshot of the homepage (shown at 1024 × 555).
+              - label: Full-page screenshot
+                name: fullImage
+                widget: image
+                required: false
+                hint: Optional. A tall screenshot of the whole page; it scrolls inside the frame on hover and in the homepage showcase.
+              - label: Tags
+                name: tags
+                widget: list
+                required: false
+                default: [WordPress, Website]
+              - label: Show on homepage
+                name: featured
+                widget: boolean
+                default: false
+                hint: The homepage shows the first six projects with this turned on.
+
+      - name: team
+        label: Team
+        file: content/team.json
+        media_folder: /public/uploads/team
+        public_folder: /uploads/team
+        fields:
+          - name: members
+            label: Team members
+            label_singular: Team member
+            widget: list
+            summary: '{{fields.name}} · {{fields.role}}'
+            hint: Drag to reorder.
+            fields:
+              - { label: Name, name: name, widget: string }
+              - { label: Role, name: role, widget: string }
+              - { label: Photo, name: photo, widget: image, hint: A square photo works best. }
+
+      - name: testimonials
+        label: Testimonials
+        file: content/testimonials.json
+        fields:
+          - name: testimonials
+            label: Testimonials
+            label_singular: Testimonial
+            widget: list
+            summary: '{{fields.name}}'
+            fields:
+              - { label: Client name, name: name, widget: string }
+              - { label: Quote, name: quote, widget: text }
+
+      - name: faq
+        label: FAQ
+        file: content/faq.json
+        fields:
+          - name: questions
+            label: Questions
+            label_singular: Question
+            widget: list
+            summary: '{{fields.question}}'
+            hint: Shown on the homepage and to search engines. Drag to reorder.
+            fields:
+              - { label: Question, name: question, widget: string }
+              - { label: Answer, name: answer, widget: text }
